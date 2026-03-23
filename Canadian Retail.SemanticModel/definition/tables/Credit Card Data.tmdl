@@ -1,0 +1,71 @@
+table 'Credit Card Data'
+	lineageTag: 789b78ec-2e7a-472a-abae-638dd6c407af
+
+	column 'Transaction Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9e7b83f8-d0f6-42e0-ab76-36c5e14e6121
+		summarizeBy: none
+		sourceColumn: Transaction Date
+
+		variation Variation
+			isDefault
+			relationship: becfee89-833f-4b8e-90cc-50e33eb74f3d
+			defaultHierarchy: LocalDateTable_e5ae39f3-cecb-4be1-9224-40414abe2123.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Merchant
+		dataType: string
+		lineageTag: 5216a9e2-f172-4990-aa55-b1d6315f3dc6
+		summarizeBy: none
+		sourceColumn: Merchant
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reference
+		dataType: string
+		lineageTag: f112541d-d73b-42d2-a224-75a438a7b3a0
+		summarizeBy: none
+		sourceColumn: Reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: double
+		lineageTag: 8f359557-9612-4809-b8e1-b8fac7c787b5
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Credit Card Data' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\HP\OneDrive\Documents\GitHub\Business-Intelligence\Session-4-Ex-3-Transpose Stacked Table.xlsx"), null, true),
+				    #"Credit Card Data_Sheet" = Source{[Item="Credit Card Data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Credit Card Data_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Transactions", type any}}),
+				    #"Added Index" = Table.AddIndexColumn(#"Changed Type", "Index", 0, 1, Int64.Type),
+				    #"Inserted Modulo" = Table.AddColumn(#"Added Index", "Modulo", each Number.Mod([Index], 6), type number),
+				    #"Added Conditional Column" = Table.AddColumn(#"Inserted Modulo", "Transaction Date", each if [Modulo] = 0 then [Transactions] else null),
+				    #"Added Custom" = Table.AddColumn(#"Added Conditional Column", "Paid to", each if [Modulo] = 1 then [Transactions] else null),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Reference", each if [Modulo] = 2 then [Transactions] else null),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "Amount", each if [Modulo] = 3 then [Transactions] else null),
+				    #"Filled Up" = Table.FillUp(#"Added Custom2",{"Transaction Date", "Paid to", "Reference", "Amount"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Filled Up", each ([Modulo] = 0)),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Transactions", "Index", "Modulo"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns",{{"Transaction Date", type date}, {"Paid to", type text}, {"Reference", type text}, {"Amount", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Paid to", "Merchant"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

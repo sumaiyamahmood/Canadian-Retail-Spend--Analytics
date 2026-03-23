@@ -1,0 +1,24 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Credit Card Data","Dim_Merchant","MyMeasures","_Measures"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBIDesktopVersion = 2.141.1451.0 (25.03)+5007b75f0f7edbed506e31fcb76584cd6d711788
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Credit Card Data'
+ref table DateTableTemplate_2c90c76c-a4c0-463f-8330-47a0ce52f0b9
+ref table LocalDateTable_e5ae39f3-cecb-4be1-9224-40414abe2123
+ref table Dim_Merchant
+ref table _Measures
+
+ref cultureInfo en-US
+

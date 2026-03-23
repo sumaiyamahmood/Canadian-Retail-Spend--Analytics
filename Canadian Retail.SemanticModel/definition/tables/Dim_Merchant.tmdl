@@ -1,0 +1,35 @@
+table Dim_Merchant
+	lineageTag: 43080ab2-6c28-4be8-8454-cddfe014d4c6
+
+	column Merchant
+		dataType: string
+		lineageTag: 1c6e8ab6-3f7e-4d6f-8f46-ed743819dfa9
+		summarizeBy: none
+		sourceColumn: Merchant
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 33f7c05e-2b38-486f-a770-e788b239929e
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Merchant = m
+		mode: import
+		source =
+				let
+				    Source = #"Credit Card Data",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Paid to"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Added Conditional Column" = Table.AddColumn(#"Removed Duplicates", "Category", each if [Paid to] = "Walmart" then "Retail" else if [Paid to] = "ESSO" then "Fuel" else if [Paid to] = "Earl's Restauarant" then "Dining" else if [Paid to] = "Best Buy" then "Retail" else if [Paid to] = "Kabul Farms" then "Grocery" else if [Paid to] = "Quick Chick" then "Dining" else if [Paid to] = "City of Vancouver" then "Public Services" else if [Paid to] = "Costco" then "Retail" else if [Paid to] = "Simons" then "Retail" else if [Paid to] = "Chapters" then "Retail" else if [Paid to] = "Bamyan Kabob" then "Dining" else if [Paid to] = "My Electronics" then "Electronics" else if [Paid to] = "Speedy" then "Automotive" else if [Paid to] = "City of Mississauga" then "Public Services" else null),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Conditional Column",{{"Paid to", "Merchant"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

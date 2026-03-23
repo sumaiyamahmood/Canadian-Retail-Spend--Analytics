@@ -1,0 +1,24 @@
+table _Measures
+	lineageTag: 5433d6a0-3475-45d8-b00c-cf9bd8224752
+
+	measure 'Total spend' = SUM('Credit Card Data'[Amount])
+		lineageTag: 87d8e640-5fe6-4034-9057-a8233cdda2d7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Transactions' = COUNTROWS('Credit Card Data')
+		formatString: 0
+		lineageTag: c4f43971-5533-427e-8069-8da0d843b5ee
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Test = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Test", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Test"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

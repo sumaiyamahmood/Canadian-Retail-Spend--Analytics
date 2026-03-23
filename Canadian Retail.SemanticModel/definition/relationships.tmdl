@@ -1,0 +1,9 @@
+relationship becfee89-833f-4b8e-90cc-50e33eb74f3d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Credit Card Data'.'Transaction Date'
+	toColumn: LocalDateTable_e5ae39f3-cecb-4be1-9224-40414abe2123.Date
+
+relationship AutoDetected_54abdf21-3f41-44f6-b4fa-01c8ca9201a6
+	fromColumn: 'Credit Card Data'.Merchant
+	toColumn: Dim_Merchant.Merchant
+
